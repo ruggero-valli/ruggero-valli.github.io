@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#000000" />
   <meta name="description"
-        content="Erosion Lab: watch mountains rise and rivers, landslides and rain shape them over millions of years, in the browser." />
+        content="Erosion Lab: watch mountains rise while rivers, landslides and rain shape them over millions of years, in the browser." />
   <meta property="og:title"       content="Erosion Lab — Ruggero Valli" />
   <meta property="og:type"        content="website" />
 
@@ -56,124 +56,160 @@
       <div class="lab__inner">
         <div class="lab__head">
           <h1 class="section__title" id="erosion-heading">Erosion Lab</h1>
+          <span id="scenario-name"></span>
           <a class="text-link" href="projects.html#playground">← Playground</a>
         </div>
 
-        <div class="lab__bar">
-          <select id="scenario" aria-label="Starting landscape"></select>
-          <select id="detail" aria-label="Cell size"></select>
-          <button id="fresh">Start over</button>
-          <p id="about"></p>
-        </div>
-        <section id="newmap" hidden>
-          <h2 id="newtitle">New blank map</h2>
-          <div class="row" id="presets">
-            <button data-km="5">5 km</button>
-            <button data-km="25">25 km</button>
-            <button data-km="100">100 km</button>
-            <button data-km="500">500 km</button>
+        <div id="app">
+        <!-- Map, time and plots -->
+        <section id="left">
+          <div id="stage">
+            <canvas id="map"></canvas>
+            <canvas id="overlay"></canvas>
+            <div id="zoom">
+              <button id="zoom-in" aria-label="Zoom in">+</button>
+              <button id="zoom-out" aria-label="Zoom out">−</button>
+              <button id="zoom-all" aria-label="Show the whole map">All</button>
+              <button id="play-on-map" aria-label="Play" class="lab__cta">▶</button>
+            </div>
+            <div id="readout" hidden><button id="readout-close" aria-label="Close">×</button><div id="readout-text"></div></div>
+            <div id="painting" hidden><span id="painting-name"></span><button id="stop-painting">Done</button></div>
+            <div id="busy">Preparing the simulation</div>
           </div>
-          <div class="fields">
-            <label for="nw">Width, west to east (km)<input type="number" id="nw" min="5" max="500" step="any" value="50"></label>
-            <label for="nh">Height, south to north (km)<input type="number" id="nh" min="5" max="500" step="any" value="50"></label>
-            <label for="nc">Cell size (m)<input type="number" id="nc" min="1" step="any"></label>
-            <label for="ne">Edges at sea level<select id="ne"><option value="all">All four</option><option value="we">West and east</option><option value="w">Only the west</option></select></label>
+          <div id="legend"></div>
+          <div id="time">
+            <button id="play" class="lab__cta" disabled>Play</button>
+            <canvas id="timeline" tabindex="0" role="slider" aria-label="Time. Drag to go back." aria-valuemin="0"></canvas>
+            <div id="facts"></div>
           </div>
-          <p id="nsum"></p>
-          <p id="nwarn"></p>
-          <label id="nsure" hidden><input type="checkbox" id="sure"> I understand, create it anyway</label>
-          <div class="row">
-            <button id="create" class="lab__cta">Create</button>
-            <button id="cancel">Cancel</button>
+          <div id="plots">
+            <div class="row" role="tablist">
+              <button data-plot="section" role="tab">Cross section</button>
+              <button data-plot="rocks" role="tab">Rocks at the surface</button>
+              <button id="new-section">Draw a new section</button>
+            </div>
+            <canvas id="plot"></canvas>
+            <div id="depth-row">
+              <label for="depth">Show</label><input type="range" id="depth" min="0" max="95" value="0"><b id="depth-text">automatic</b>
+            </div>
+            <p class="hint" id="plot-note"></p>
           </div>
         </section>
-        <div id="app">
-          <section id="left">
-            <div id="stage">
-              <canvas id="gl"></canvas>
-              <canvas id="over"></canvas>
-              <div id="zoom">
-                <button id="zin" aria-label="Zoom in">+</button>
-                <button id="zout" aria-label="Zoom out">−</button>
-                <button id="fit" aria-label="Show the whole map">All</button>
-              </div>
-              <div id="read" hidden>
-                <button id="readx" aria-label="Close">×</button>
-                <div id="readtext"></div>
-              </div>
-              <div id="busy">Preparing the simulation</div>
+
+        <!-- Settings -->
+        <aside id="side">
+          <div id="tabs" role="tablist" aria-label="Settings">
+            <button role="tab" id="tab-button-landscape" data-tab="landscape" aria-controls="tab-landscape">Landscape</button>
+            <button role="tab" id="tab-button-view" data-tab="view" aria-controls="tab-view">View</button>
+            <button role="tab" id="tab-button-climate" data-tab="climate" aria-controls="tab-climate">Climate</button>
+            <button role="tab" id="tab-button-land" data-tab="land" aria-controls="tab-land">Land</button>
+            <button role="tab" id="tab-button-rocks" data-tab="rocks" aria-controls="tab-rocks">Rocks</button>
+          </div>
+          <p class="care" id="problem" role="status" hidden></p>
+
+          <section class="panel" id="tab-landscape" role="tabpanel" aria-labelledby="tab-button-landscape">
+            <h2>Start from</h2>
+            <select id="scenario" class="wide" aria-label="Starting landscape"></select>
+            <p class="hint" id="about"></p>
+            <div class="row row--gap">
+              <select id="detail" aria-label="Cell size"></select>
+              <button id="start-over">Start over</button>
             </div>
-            <div id="legend"></div>
-            <div id="time">
-              <button id="play" class="lab__cta" disabled>Play</button>
-              <canvas id="tl" tabindex="0" role="slider" aria-label="Time. Drag to go back." aria-valuemin="0"></canvas>
-              <div id="facts"></div>
+            <div id="new-map" class="card" hidden>
+              <h2 id="new-title">New blank map</h2>
+              <div class="row" id="new-sizes">
+                <button data-km="5">5 km</button><button data-km="25">25 km</button>
+                <button data-km="100">100 km</button><button data-km="500">500 km</button>
+              </div>
+              <div class="fields">
+                <label for="new-width">Width, west to east (km)<input type="number" id="new-width" min="5" max="500" step="any" value="50"></label>
+                <label for="new-depth">Height, south to north (km)<input type="number" id="new-depth" min="5" max="500" step="any" value="50"></label>
+                <label for="new-cell">Cell size (m)<input type="number" id="new-cell" min="1" step="any"></label>
+                <label for="new-ground">Ground at the start (m above the sea)<input type="number" id="new-ground" min="-3000" max="5000" step="any" value="25"></label>
+              </div>
+              <fieldset id="new-sides"><legend>Sides open to the sea</legend></fieldset>
+              <p id="new-points"></p>
+              <p id="new-warning"></p>
+              <label id="new-sure-row" class="check" hidden><input type="checkbox" id="new-sure"> I understand, create it anyway</label>
+              <div class="row"><button id="create" class="lab__cta">Create</button><button id="cancel">Cancel</button></div>
             </div>
-            <div id="plots">
-              <div class="row" role="tablist">
-                <button data-plot="section" role="tab">Cross section</button>
-                <button data-plot="rocks" role="tab">Rocks at the surface</button>
-                <button id="line">Draw a new section</button>
-              </div>
-              <canvas id="plot"></canvas>
-              <div id="depthrow">
-                <label for="depth">Show</label>
-                <input type="range" id="depth" min="0" max="95" value="0">
-                <b id="depthv">automatic</b>
-              </div>
-              <p class="hint" id="plotnote"></p>
-            </div>
-          </section>
-          <aside id="side">
-            <section>
-              <h2>Map</h2>
-              <div id="views"></div>
-              <div class="row">
-                <button id="contours" aria-pressed="true">Contours</button>
-                <button id="rivers" aria-pressed="true">Rivers</button>
-                <button id="meshon" aria-pressed="false">Mesh</button>
-              </div>
-            </section>
-            <section>
-              <h2>Paint</h2>
-              <div id="tools"></div>
-              <div id="opts"></div>
-              <div class="row">
-                <button id="undo" disabled>Undo</button>
-                <button id="clear" hidden>Clear all strokes</button>
-                <button id="rebuild" hidden class="lab__cta">Rebuild mesh</button>
-              </div>
-              <p class="hint" id="toolnote"></p>
-            </section>
-            <details id="strata">
-              <summary>Rock layers and folds</summary>
-              <p class="hint">Layers from the top down. The first number is the depth where the top layer ends, counted from sea level before any uplift (negative means above it). The others are thicknesses.</p>
-              <div id="lpre"></div>
-              <p id="many" class="hint" hidden>This landscape has many repeating layers. Choose one of the sets above to edit them.</p>
-              <div id="layers"></div>
-              <div id="form"></div>
-              <p class="hint">Changing folds or tilt replaces layers you bent by hand. Use Undo in the Paint section to go back.</p>
-            </details>
-            <details open>
-              <summary>Climate and strength</summary>
-              <div id="pars"></div>
-              <label for="wind">Rainy wind comes from the</label>
-              <select id="wind"></select>
-            </details>
-            <section id="files">
-              <h2>Files</h2>
+
+            <div id="files">
+              <h2>Open and save</h2>
               <div class="row">
                 <button id="open">Open a file</button>
-                <button id="xall">Save with history</button>
-                <button id="xone">Save this moment</button>
-                <button id="xdem">Height map</button>
-                <button id="xpng">Picture</button>
+                <button id="save-history">Save with history</button>
+                <button id="save-moment">Save this moment</button>
+                <button id="save-heights">Height map</button>
+                <button id="save-picture">Picture</button>
               </div>
               <input type="file" id="file" accept=".zip,.asc,.txt" hidden>
-              <p class="hint" id="filenote">Open a saved landscape (.zip), or real heights as an ASCII grid (.asc or .txt). Closing the page loses anything you haven't saved.</p>
-            </section>
-            <p class="hint"><span id="size"></span> Simplified model: rivers, landslides, sediment, layered rock and wind-driven rain. Lakes shrink when they lose more water than they get. There are no glaciers or plants yet.</p>
-          </aside>
+              <p class="hint" id="file-note">Open a saved landscape (.zip), or real heights as an ASCII grid (.asc or .txt). Closing the page loses anything you haven't saved.</p>
+            </div>
+
+            <h2>Detail and speed</h2>
+            <div id="time-step"></div>
+            <p class="hint">Longer steps run faster but are less exact.</p>
+            <div class="row row--gap"><button data-tool="mesh">Paint cell sizes</button></div>
+            <div class="brush-home"></div>
+            <p class="hint" id="about-model"><span id="map-size"></span> Simplified model: rivers, landslides, sediment, layered rock, lakes, and rain from air that rises over the land. There are no glaciers or plants yet.</p>
+          </section>
+
+          <section class="panel" id="tab-view" role="tabpanel" aria-labelledby="tab-button-view" hidden>
+            <h2>Color the map by</h2>
+            <div id="views"></div>
+            <h2>Show</h2>
+            <div class="row">
+              <button id="show-contours">Contours</button><button id="show-rivers">Rivers</button><button id="show-mesh">Mesh</button>
+            </div>
+          </section>
+
+          <section class="panel" id="tab-climate" role="tabpanel" aria-labelledby="tab-button-climate" hidden>
+            <h2>Air</h2>
+            <div id="air-sliders"></div>
+            <h2>Storms</h2>
+            <div id="wind">
+              <div id="wind-rose" role="slider" tabindex="0" aria-label="Main wind direction" aria-valuemin="0" aria-valuemax="355"></div>
+              <p>Mostly from the<b id="wind-text"></b><span class="hint">Drag the arrow to turn it. The shaded part shows how much the direction varies.</span></p>
+            </div>
+            <div id="storm-sliders"></div>
+            <p class="fact" id="flat-rain"></p>
+            <p class="hint">Mountains get more on the side facing the wind and less behind them. See it under View, Rain.</p>
+            <h2>Lakes</h2>
+            <div id="lake-sliders"></div>
+          </section>
+
+          <section class="panel" id="tab-land" role="tabpanel" aria-labelledby="tab-button-land" hidden>
+            <h2>Rise and wear</h2>
+            <div id="land-sliders"></div>
+            <p class="hint">Faster erosion: rivers cut deeper valleys sooner, and mountains stay lower.</p>
+            <h2>Shape the land by hand</h2>
+            <div class="row"><button data-tool="height">Paint height</button><button data-tool="uplift">Paint uplift</button></div>
+            <div class="brush-home"></div>
+            <h2>Sides open to the sea</h2>
+            <div class="row" id="open-sides"></div>
+            <p class="hint" id="sides-hint"></p>
+          </section>
+
+          <section class="panel" id="tab-rocks" role="tabpanel" aria-labelledby="tab-button-rocks" hidden>
+            <div id="rock-modes" role="group" aria-label="What to change"></div>
+            <p class="hint" id="rock-hint"></p>
+            <div id="rock-section"></div>
+            <div id="rock-controls"></div>
+            <div class="brush-home"></div>
+          </section>
+        </aside>
+        </div>
+
+        <!-- The controls of the active brush. They move to the tab that is open (see showTab in main.js). -->
+        <div id="brush">
+          <p class="hint" id="brush-note"></p>
+          <div id="brush-options"></div>
+          <div class="row">
+            <button id="undo" disabled>Undo</button>
+            <button id="clear-sizes" hidden>Clear all strokes</button>
+            <button id="rebuild" hidden class="lab__cta">Rebuild mesh</button>
+          </div>
         </div>
       </div>
     </section>
@@ -192,10 +228,21 @@
   </footer>
 
   <script src="js/nav.js"></script>
-  <script src="js/erosion/geo.js"></script>
+  <script src="js/erosion/world.js"></script>
+  <script src="js/erosion/scenarios.js"></script>
+  <script src="js/erosion/lakes.js"></script>
   <script src="js/erosion/files.js"></script>
-  <script src="js/erosion/view.js"></script>
-  <script src="js/erosion/app.js"></script>
+  <script src="js/erosion/map-view.js"></script>
+  <script src="js/erosion/helpers.js"></script>
+  <script src="js/erosion/simulation.js"></script>
+  <script src="js/erosion/views.js"></script>
+  <script src="js/erosion/plots.js"></script>
+  <script src="js/erosion/brushes.js"></script>
+  <script src="js/erosion/panel-landscape.js"></script>
+  <script src="js/erosion/panel-climate.js"></script>
+  <script src="js/erosion/panel-land.js"></script>
+  <script src="js/erosion/panel-rocks.js"></script>
+  <script src="js/erosion/main.js"></script>
 
 </body>
 </html>
