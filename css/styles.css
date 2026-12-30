@@ -1352,7 +1352,6 @@ a.play-card:hover { border-color: var(--border-hover); }
 .play-card__title { font-size: var(--sz-lg); font-weight: 700; color: var(--accent); }
 .play-card__text  { color: var(--text-muted); margin-bottom: var(--sp-xs); }
 .play-card__cta   { font-weight: 600; color: var(--accent); }
-.play-card--soon .play-card__cta { color: var(--text-muted); }
 
 /* ── 20. Footer ───────────────────────────────────────────── */
 .site-footer {
