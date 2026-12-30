@@ -21,7 +21,7 @@
    16. Decorative diary photos
    17. CV page
    18. Talks & outreach
-   19. Gravity simulation
+   19. Lab page heading (simulator styles: gravity.css)
    19b. Projects page & playground cards
    20. Footer
    21. Scroll-reveal animation
@@ -1074,231 +1074,15 @@ p { max-width: 72ch; }
   color: var(--text);
 }
 
-/* ── 19. Gravity simulation ─────────────────────────────────── */
-
-/* Wrapper stacks toolbar + canvas vertically */
-.gravity__wrap {
-  display: flex;
-  flex-direction: column;
-  height: max(480px, calc(100svh - var(--header-h) - 11rem));
-}
-
-/* ── Toolbar ── */
-/*
-   Sits above the canvas in normal flow — no overlap.
-   Rounded only at the top; the canvas connects flush below.
-   Background matches the canvas colour (--bg-navy) so the two
-   read as a single widget.
-*/
-.gravity__toolbar {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-sm);
-  padding: 0.55rem var(--sp-sm);
-  background: var(--bg-navy);
-  border: 1px solid var(--border);
-  border-bottom: 1px solid rgba(255,255,255,.06); /* subtle inner divider */
-  border-radius: var(--r-md) var(--r-md) 0 0;
-  flex-shrink: 0;
-}
-
-/* ── Toolbar buttons (secondary — softer than CTA buttons) ── */
-/*
-   Less padding, dimmer border, no lift/glow on hover.
-   Border-radius uses --r-sm (rectangular-ish) rather than the
-   full-pill of .btn--outline, giving the toolbar a distinct
-   "instrument panel" character vs the primary CTAs.
-*/
-.gravity__btn {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.3rem 0.8rem;
-  border-radius: var(--r-sm);
-  font-family: var(--font);
-  font-size: var(--sz-sm);
-  font-weight: 400;
-  color: var(--text-muted);
-  background: transparent;
-  border: 1px solid var(--border);
-  cursor: pointer;
-  transition: color var(--ease), border-color var(--ease), background var(--ease);
-  user-select: none;
-  white-space: nowrap;
-}
-
-.gravity__btn:hover {
-  color: var(--text);
-  border-color: var(--border-hover);
-  background: rgba(255,255,255,.05);
-}
-
-/* Active state — e.g. when simulation is paused */
-.gravity__btn.is-active {
-  color: var(--accent);
-  border-color: rgba(255,255,255,.35);
-}
-
-/* ── Mass label + slider ── */
-.gravity__mass-label {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding-left: var(--sp-sm);
-  border-left: 1px solid var(--border);
-  font-size: var(--sz-xs);
-  font-weight: 600;
-  letter-spacing: .07em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.gravity__mass-value {
-  font-size: var(--sz-sm);
-  font-variant-numeric: tabular-nums; /* fixed-width digits for the readout */
-  min-width: 2.5ch;
-  color: var(--text);
-  text-align: right;
-}
-
-/* Custom range slider */
-.gravity__slider {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 110px;
-  height: 2px;
-  background: var(--border);
-  border-radius: 1px;
-  outline: none;
-  cursor: pointer;
-}
-
-.gravity__slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--text-muted);
-  border: none;
-  transition: background var(--ease), transform var(--ease);
-}
-.gravity__slider:hover::-webkit-slider-thumb {
-  background: var(--accent);
-  transform: scale(1.25);
-}
-
-.gravity__slider::-moz-range-thumb {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--text-muted);
-  border: none;
-  cursor: pointer;
-}
-.gravity__slider:hover::-moz-range-thumb {
-  background: var(--accent);
-}
-
-/* ── Usage hints — right-aligned ── */
-.gravity__hints {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  padding-left: var(--sp-sm);
-  border-left: 1px solid var(--border);
-  font-size: var(--sz-xs);
-  color: var(--text-muted);
-  opacity: 0.65;
-  white-space: nowrap;
-}
-
-/* Mouse or touch wording, depending on the device */
-.gravity__hints--touch,
-.gravity__intro-cta--touch { display: none; }
-
-/* ── Canvas ── */
-.gravity__stage {
-  position: relative;
-  flex: 1;            /* fill remaining height in .gravity__wrap */
-  min-height: 0;      /* required for flex children to shrink correctly */
-}
-
-.gravity__canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 1px solid var(--border);
-  border-top: none;   /* toolbar handles the top edge */
-  border-radius: 0 0 var(--r-lg) var(--r-lg);
-  touch-action: none; /* gestures drive the simulation, not the page */
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-
-/* ── Starting message ── */
-.gravity__intro {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  width: 100%;
-  padding: var(--sp-sm);
-  border: none;
-  border-radius: 0 0 var(--r-lg) var(--r-lg);
-  background: rgba(6,15,29,.6);
-  font-family: var(--font);
-  font-size: var(--sz-md);
-  line-height: 1.5;
-  text-align: center;
-  color: var(--text-muted);
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-  transition: opacity 0.4s ease, visibility 0.4s;
-}
-.gravity__intro > span { max-width: 26rem; }
-.gravity__intro-title {
-  font-size: var(--sz-xl);
-  font-weight: 600;
-  color: var(--text);
-}
-.gravity__intro-cta {
-  margin-top: 0.5rem;
-  font-weight: 600;
-  color: var(--text);
-}
-.gravity__intro.is-hidden {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-/* ── Touch devices: matching hints, larger targets ── */
-@media (hover: none) and (pointer: coarse) {
-  .gravity__hints--mouse,
-  .gravity__intro-cta--mouse { display: none; }
-  .gravity__hints--touch      { display: flex; }
-  .gravity__intro-cta--touch  { display: inline; }
-
-  .gravity__btn { padding: 0.6rem 0.9rem; }
-  .gravity__slider::-webkit-slider-thumb { width: 24px; height: 24px; }
-  .gravity__slider::-moz-range-thumb     { width: 24px; height: 24px; }
-}
-
-/* Gravity Lab page: the simulator fills the screen below the header */
-.section--gravity { padding: var(--sp-md) 0; }
-.gravity__head {
+/* ── 19. Lab page heading (Gravity Lab, Erosion Lab) ──────── */
+.lab__head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--sp-sm);
   margin-bottom: var(--sp-sm);
 }
-.gravity__head .section__title { margin-bottom: 0; }
+.lab__head .section__title { margin-bottom: 0; }
 
 /* ── 19b. Projects page & playground cards ────────────────── */
 .project__links {
@@ -1437,21 +1221,6 @@ a.play-card:hover { border-color: var(--border-hover); }
   .gallery-item--wide,
   .gallery-item--tall,
   .gallery-item--big  { grid-column: span 1; grid-row: span 1; }
-
-  /* Gravity simulator — controls wrap onto several rows; the height leaves
-     some page visible around the canvas, so it can still be scrolled past */
-  .gravity__wrap       { height: 560px; height: clamp(380px, 80svh, 620px); }
-  .gravity__toolbar    { flex-wrap: wrap; }
-  .gravity__mass-label { flex: 1 1 200px; padding-left: 0; border-left: none; }
-  .gravity__slider     { flex: 1; min-width: 0; }
-  .gravity__hints {
-    flex-basis: 100%;
-    flex-wrap: wrap;
-    gap: 0.1rem 1rem;
-    margin-left: 0;
-    padding-left: 0;
-    border-left: none;
-  }
 }
 
 @media (max-width: 760px) {

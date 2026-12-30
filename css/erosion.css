@@ -1,9 +1,9 @@
 /* ============================================================
-   Landscape Lab (landscape.html)
+   Erosion Lab (erosion.html)
    Uses the design tokens of styles.css
    ============================================================ */
 
-/* Colors that js/landscape/app.js also reads for the canvases */
+/* Colors that js/erosion/app.js also reads for the canvases */
 :root {
   --panel: var(--bg-navy);
   --line:  #1d2c45;
