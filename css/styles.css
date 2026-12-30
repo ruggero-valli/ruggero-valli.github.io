@@ -22,6 +22,7 @@
    17. CV page
    18. Talks & outreach
    19. Gravity simulation
+   19b. Projects page & playground cards
    20. Footer
    21. Scroll-reveal animation
    22. Responsive (≤960 px, ≤600 px)
@@ -1079,7 +1080,7 @@ p { max-width: 72ch; }
 .gravity__wrap {
   display: flex;
   flex-direction: column;
-  height: 560px;
+  height: max(480px, calc(100svh - var(--header-h) - 11rem));
 }
 
 /* ── Toolbar ── */
@@ -1288,6 +1289,71 @@ p { max-width: 72ch; }
   .gravity__slider::-moz-range-thumb     { width: 24px; height: 24px; }
 }
 
+/* Gravity Lab page: the simulator fills the screen below the header */
+.section--gravity { padding: var(--sp-md) 0; }
+.gravity__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-sm);
+  margin-bottom: var(--sp-sm);
+}
+.gravity__head .section__title { margin-bottom: 0; }
+
+/* ── 19b. Projects page & playground cards ────────────────── */
+.project__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-sm);
+  margin-top: var(--sp-md);
+}
+
+/* Panel that frames a logo where other projects show a figure */
+.project__logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--bg-navy);
+}
+.project__logo img {
+  width: 60%;
+  border: none;
+  border-radius: 0;
+  background: none;
+}
+
+.section__title--with-lead { margin-bottom: var(--sp-xs); }
+.play-lead { margin-bottom: var(--sp-md); }
+
+.play-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-md);
+}
+.play-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--bg-black);
+}
+a.play-card:hover { border-color: var(--border-hover); }
+.play-card__img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.play-card__body  { padding: 1.25rem 1.5rem 1.5rem; }
+.play-card__title { font-size: var(--sz-lg); font-weight: 700; color: var(--accent); }
+.play-card__text  { color: var(--text-muted); margin-bottom: var(--sp-xs); }
+.play-card__cta   { font-weight: 600; color: var(--accent); }
+.play-card--soon .play-card__cta { color: var(--text-muted); }
+
 /* ── 20. Footer ───────────────────────────────────────────── */
 .site-footer {
   background: var(--bg-black);
@@ -1415,6 +1481,9 @@ p { max-width: 72ch; }
   .cv-top {
     flex-direction: column;
   }
+
+  .play-grid { grid-template-columns: 1fr; }
+  .project-split__images--logo { width: 100%; }
 }
 
 @media (max-width: 600px) {

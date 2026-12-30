@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#000000" />
   <meta name="description"
-        content="Ruggero Valli — PhD student at the Max Planck Institute for Astrophysics,
+        content="Ruggero Valli — NOMIS-ISTA Postdoctoral Fellow at the Institute of Science and Technology Austria,
                  working on binary stars, Population III stars, and neutron stars." />
   <!-- Open Graph -->
   <meta property="og:title"       content="Ruggero Valli" />
-  <meta property="og:description" content="PhD student at MPA Garching, astrophysicist." />
+  <meta property="og:description" content="Astrophysicist, NOMIS-ISTA Postdoctoral Fellow at ISTA." />
   <meta property="og:type"        content="website" />
   <meta property="og:url"         content="https://www.ruggerovalli.com/" />
 
@@ -34,6 +34,7 @@
         <ul class="nav__list">
           <li><a class="nav__link nav__link--active" href="index.html">Home</a></li>
           <li><a class="nav__link" href="research.html">Research</a></li>
+          <li><a class="nav__link" href="projects.html">Projects</a></li>
           <li><a class="nav__link" href="cv.html">CV</a></li>
           <li><a class="nav__link" href="talks.html">Talks</a></li>
         </ul>
@@ -144,7 +145,7 @@
 
 
     <!-- ── Section 3: Gallery ───────────────────────────────── -->
-    <section class="section section--black" aria-labelledby="gallery-heading">
+    <section class="section section--black" id="gallery" aria-labelledby="gallery-heading">
       <div class="container">
         <h2 class="section__title reveal" id="gallery-heading">Astrophysical art</h2>
 
@@ -287,64 +288,43 @@
       </div>
     </section>
 
-    <!-- ── Section 4: Gravity simulator ────────────────────── -->
-    <section class="section section--black section--gravity" aria-labelledby="gravity-heading">
+    <!-- ── Section 4: Playground ────────────────────────────── -->
+    <section class="section section--navy" aria-labelledby="playground-heading">
       <div class="container">
-        <h2 class="section__title" id="gravity-heading">Gravity Lab</h2>
+        <h2 class="section__title" id="playground-heading">Playground</h2>
 
-        <div class="gravity__wrap">
+        <div class="play-grid reveal-group">
 
-          <!-- Controls bar -->
-          <div class="gravity__toolbar">
-
-            <!-- Action buttons -->
-            <button id="pauseBtn" class="gravity__btn">Pause</button>
-            <button id="resetBtn" class="gravity__btn">Reset</button>
-            <button id="comBtn"   class="gravity__btn">CoM Frame</button>
-
-            <!-- Mass readout -->
-            <label class="gravity__mass-label">
-              Mass
-              <input id="massSlider" class="gravity__slider"
-                     type="range" min="1" max="200" value="10" />
-              <span id="massValue" class="gravity__mass-value">10</span>
-            </label>
-
-            <div class="gravity__hints gravity__hints--mouse" aria-label="Controls guide">
-              <span>L🖱️ drag — launch</span>
-              <span>R🖱️ click — delete</span>
-              <span>⇧+L🖱️ drag — pan</span>
-              <span>Scroll — zoom</span>
+          <a class="play-card" href="gravity.html">
+            <img class="play-card__img" src="images/projects/gravity-lab.jpg"
+                 alt="Coloured stars orbiting each other and leaving trails"
+                 loading="lazy" />
+            <div class="play-card__body">
+              <h3 class="play-card__title">Gravity Lab</h3>
+              <p class="play-card__text">Launch stars like a slingshot and build your own star system.</p>
+              <span class="play-card__cta">Play →</span>
             </div>
+          </a>
 
-            <div class="gravity__hints gravity__hints--touch" aria-label="Controls guide">
-              <span>Drag — launch</span>
-              <span>Hold on a body — delete</span>
-              <span>Two fingers — pan &amp; zoom</span>
+          <!-- PLACEHOLDER: when the game is ready, turn this <div> into an <a href="erosion.html">,
+               remove "play-card--soon", and replace the <svg> with an <img class="play-card__img"> -->
+          <div class="play-card play-card--soon">
+            <svg class="play-card__img" viewBox="0 0 640 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+              <rect width="640" height="360" fill="#060f1d"/>
+              <path fill="#0c1a2f" d="M0 230 90 150 150 195 250 90 330 180 410 120 500 205 570 160 640 215V360H0z"/>
+              <path fill="#14294a" d="M0 290 80 235 170 275 290 175 380 260 470 210 560 280 640 245V360H0z"/>
+              <path fill="#1d3a66" d="M0 335 120 290 230 325 350 270 460 325 560 300 640 330V360H0z"/>
+            </svg>
+            <div class="play-card__body">
+              <h3 class="play-card__title">Mountains &amp; erosion</h3>
+              <p class="play-card__text">Raise mountains and watch water carve them into valleys.</p>
+              <span class="play-card__cta">Coming soon</span>
             </div>
-
-          </div><!-- /.gravity__toolbar -->
-
-          <div class="gravity__stage">
-            <canvas id="canvas" class="gravity__canvas"></canvas>
-
-            <!-- Starting message: hidden by app.js on first use -->
-            <button id="gravityIntro" class="gravity__intro" type="button">
-              <span class="gravity__intro-title">Create your own star system</span>
-              <span>Drag and release, like a slingshot: the star flies the opposite way.
-                Add a few and watch gravity do the rest.</span>
-              <span class="gravity__intro-cta gravity__intro-cta--mouse">Drag anywhere to start</span>
-              <span class="gravity__intro-cta gravity__intro-cta--touch">Tap to start</span>
-            </button>
           </div>
 
-        </div><!-- /.gravity__wrap -->
+        </div>
 
       </div>
-
-      <script src="js/gravity/gravity.js"></script>
-      <script src="js/gravity/app.js"></script>
-
     </section>
 
   </main>

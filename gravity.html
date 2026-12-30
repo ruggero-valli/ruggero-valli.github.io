@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="description"
+        content="Gravity Lab: launch stars and build your own star system in the browser." />
+  <meta property="og:title"       content="Gravity Lab — Ruggero Valli" />
+  <meta property="og:type"        content="website" />
+
+  <title>Gravity Lab — Ruggero Valli</title>
+
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- ══ HEADER ══════════════════════════════════════════════ -->
+  <header class="site-header" role="banner">
+    <div class="header__inner">
+      <a class="header__logo" href="index.html" aria-label="Ruggero Valli — home">
+        <img class="header__logo-img" src="images/logo.png" alt="RV logo" width="40" height="40">
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <ul class="nav__list">
+          <li><a class="nav__link" href="index.html">Home</a></li>
+          <li><a class="nav__link" href="research.html">Research</a></li>
+          <li><a class="nav__link nav__link--active" href="projects.html">Projects</a></li>
+          <li><a class="nav__link" href="cv.html">CV</a></li>
+          <li><a class="nav__link" href="talks.html">Talks</a></li>
+        </ul>
+      </nav>
+
+      <button class="hamburger"
+              id="hamburger"
+              aria-label="Toggle navigation menu"
+              aria-controls="site-nav"
+              aria-expanded="false">
+        <span class="hamburger__bar"></span>
+        <span class="hamburger__bar"></span>
+        <span class="hamburger__bar"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ══ MAIN ════════════════════════════════════════════════ -->
+  <main id="main">
+
+    <section class="section section--black section--gravity" aria-labelledby="gravity-heading">
+      <div class="container">
+        <div class="gravity__head">
+          <h1 class="section__title" id="gravity-heading">Gravity Lab</h1>
+          <a class="text-link" href="projects.html#playground">← Playground</a>
+        </div>
+
+        <div class="gravity__wrap">
+
+          <!-- Controls bar -->
+          <div class="gravity__toolbar">
+
+            <!-- Action buttons -->
+            <button id="pauseBtn" class="gravity__btn">Pause</button>
+            <button id="resetBtn" class="gravity__btn">Reset</button>
+            <button id="comBtn"   class="gravity__btn">CoM Frame</button>
+
+            <!-- Mass readout -->
+            <label class="gravity__mass-label">
+              Mass
+              <input id="massSlider" class="gravity__slider"
+                     type="range" min="1" max="200" value="10" />
+              <span id="massValue" class="gravity__mass-value">10</span>
+            </label>
+
+            <div class="gravity__hints gravity__hints--mouse" aria-label="Controls guide">
+              <span>L🖱️ drag — launch</span>
+              <span>R🖱️ click — delete</span>
+              <span>⇧+L🖱️ drag — pan</span>
+              <span>Scroll — zoom</span>
+            </div>
+
+            <div class="gravity__hints gravity__hints--touch" aria-label="Controls guide">
+              <span>Drag — launch</span>
+              <span>Hold on a body — delete</span>
+              <span>Two fingers — pan &amp; zoom</span>
+            </div>
+
+          </div><!-- /.gravity__toolbar -->
+
+          <div class="gravity__stage">
+            <canvas id="canvas" class="gravity__canvas"></canvas>
+
+            <!-- Starting message: hidden by app.js on first use -->
+            <button id="gravityIntro" class="gravity__intro" type="button">
+              <span class="gravity__intro-title">Create your own star system</span>
+              <span>Drag and release, like a slingshot: the star flies the opposite way.
+                Add a few and watch gravity do the rest.</span>
+              <span class="gravity__intro-cta gravity__intro-cta--mouse">Drag anywhere to start</span>
+              <span class="gravity__intro-cta gravity__intro-cta--touch">Tap to start</span>
+            </button>
+          </div>
+
+        </div><!-- /.gravity__wrap -->
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══ FOOTER ══════════════════════════════════════════════ -->
+  <footer class="site-footer" role="contentinfo">
+    <span class="orbit-motif" aria-hidden="true"></span>
+    <p>
+      <a href="https://www.ruggerovalli.com">ruggerovalli.com</a>
+      by Ruggero Valli is licensed under a
+      <a href="http://creativecommons.org/licenses/by-sa/4.0/"
+         target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.
+    </p>
+  </footer>
+
+  <script src="js/nav.js"></script>
+  <script src="js/gravity/gravity.js"></script>
+  <script src="js/gravity/app.js"></script>
+
+</body>
+</html>
