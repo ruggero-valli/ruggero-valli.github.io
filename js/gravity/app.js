@@ -6,38 +6,36 @@ class Camera {
     constructor() {
         this.x = 0;
         this.y = 0;
-        this.zoom = 40;
+        this.zoom = 22; // CSS pixels per world unit
     }
 
+    // "Screen" coordinates are CSS pixels relative to the canvas content box.
     worldToScreen(x, y, canvas) {
-        const rect = canvas.getBoundingClientRect();
-
         return {
-            x: (rect.width / 2 + (x - this.x) * this.zoom),
-            y: (rect.height / 2 - (y - this.y) * this.zoom)
+            x: canvas.clientWidth / 2 + (x - this.x) * this.zoom,
+            y: canvas.clientHeight / 2 - (y - this.y) * this.zoom
         };
     }
 
     screenToWorld(x, y, canvas) {
-        const rect = canvas.getBoundingClientRect();
-
         return {
-            x: (x - rect.width / 2) / this.zoom + this.x,
-            y: -(y - rect.height / 2) / this.zoom + this.y
+            x: (x - canvas.clientWidth / 2) / this.zoom + this.x,
+            y: -(y - canvas.clientHeight / 2) / this.zoom + this.y
         };
     }
 
-    CSSToScreen(x, y, canvas) {
-        const rect = canvas.getBoundingClientRect();
-        return {
-            x: (x - rect.left*0) * canvas.width / rect.width,
-            y: (y - rect.top*0) * canvas.height / rect.height
-        };
+    // Change zoom while keeping the world point under (x, y) fixed.
+    zoomAt(x, y, zoom, canvas) {
+        const before = this.screenToWorld(x, y, canvas);
+        this.zoom = Math.max(3, Math.min(300, zoom));
+        const after = this.screenToWorld(x, y, canvas);
+        this.x += before.x - after.x;
+        this.y += before.y - after.y;
     }
 
-    CSSToWorld(x, y, canvas) {
-        const screen = this.CSSToScreen(x,y, canvas);
-        return this.screenToWorld(screen.x, screen.y, canvas);s
+    // Drawn radius of a body, in CSS pixels.
+    bodyRadius(mass) {
+        return 2 + 2 * Math.sqrt(mass) * (this.zoom / 40);
     }
 }
 
@@ -56,12 +54,18 @@ class Renderer {
 
         this.followCOM = false;
         this.resize();
-        window.addEventListener("resize", () => this.resize());
+        new ResizeObserver(() => this.resize()).observe(canvas);
     }
 
     resize() {
-        this.canvas.width = innerWidth;
-        this.canvas.height = innerHeight;
+        // Match the bitmap to the displayed size (sharp on high-DPI screens),
+        // then scale so that all drawing code works in CSS pixels.
+        const dpr = window.devicePixelRatio || 1;
+        this.width = this.canvas.clientWidth;
+        this.height = this.canvas.clientHeight;
+        this.canvas.width = Math.round(this.width * dpr);
+        this.canvas.height = Math.round(this.height * dpr);
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
     drawGrid() {
@@ -74,9 +78,9 @@ class Renderer {
         const step = 1;
 
         const left = this.camera.screenToWorld(0, 0, this.canvas).x;
-        const right = this.camera.screenToWorld(this.canvas.width, 0, this.canvas).x;
+        const right = this.camera.screenToWorld(this.width, 0, this.canvas).x;
 
-        const bottom = this.camera.screenToWorld(0, this.canvas.height, this.canvas).y;
+        const bottom = this.camera.screenToWorld(0, this.height, this.canvas).y;
         const top = this.camera.screenToWorld(0, 0, this.canvas).y;
 
         ctx.beginPath();
@@ -84,13 +88,13 @@ class Renderer {
         for (let x = Math.floor(left); x <= right; x += step) {
             const p = this.camera.worldToScreen(x, 0, this.canvas);
             ctx.moveTo(p.x, 0);
-            ctx.lineTo(p.x, this.canvas.height);
+            ctx.lineTo(p.x, this.height);
         }
 
         for (let y = Math.floor(bottom); y <= top; y += step) {
             const p = this.camera.worldToScreen(0, y, this.canvas);
             ctx.moveTo(0, p.y);
-            ctx.lineTo(this.canvas.width, p.y);
+            ctx.lineTo(this.width, p.y);
         }
 
         ctx.stroke();
@@ -100,7 +104,7 @@ class Renderer {
 
         const p = this.camera.worldToScreen(b.position[0], b.position[1], this.canvas);
 
-        const r = 3 + 2 * Math.sqrt(b.mass) * (this.camera.zoom / 40);
+        const r = this.camera.bodyRadius(b.mass);
 
         this.ctx.beginPath();
         this.ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
@@ -144,8 +148,7 @@ class Renderer {
             this.canvas
         );
 
-        const mass = interaction.nextMass;
-        const r = (3 + 2 * Math.sqrt(mass)) * (this.camera.zoom / 40);
+        const r = this.camera.bodyRadius(interaction.nextMass);
         this.ctx.beginPath();
         this.ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
 
@@ -161,7 +164,7 @@ class Renderer {
         const ctx = this.ctx;
 
         ctx.fillStyle = "#060f1d";
-        ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        ctx.fillRect(0, 0, this.width, this.height);
 
         this.drawGrid();
         this.drawPreview(interaction.preview);
@@ -208,8 +211,13 @@ class Interaction {
         this.sim = sim;
         this.r = renderer;
 
-        this.dragging = false;
-        this.panning = false;
+        this.simPaused = false;
+        this.dragging = false;  // aiming a new body (the simulation waits)
+        this.panning = false;   // shift + mouse drag
+
+        this.pointers = new Map();  // active pointers: id -> {x, y}
+        this.pinch = null;          // previous two-finger midpoint and distance
+        this.longPressTimer = null;
 
         this.lastPreviewTime = 0;
         this.previewInterval = 100; // 10 Hz
@@ -228,133 +236,170 @@ class Interaction {
 
         const c = this.canvas;
 
-        c.oncontextmenu = e => e.preventDefault();
-
         c.addEventListener("wheel", e => {
-            e.preventDefault()
-
-            const before = this.r.camera.CSSToWorld(e.offsetX, e.offsetY, this.canvas);
-
-            const factor = e.deltaY > 0 ? 0.9 : 1.1;
-
-            this.r.camera.zoom = Math.max(5, Math.min(500, this.r.camera.zoom * factor));
-
-            const after = this.r.camera.CSSToWorld(e.offsetX, e.offsetY, this.canvas);
-
-            this.r.camera.x += before.x - after.x;
-            this.r.camera.y += before.y - after.y;
-        });
-
-        c.addEventListener("mousedown", e => {
-
-            const shift = e.shiftKey;
-
-            const w = this.r.camera.CSSToWorld(e.offsetX, e.offsetY, this.canvas);
-            
-            if (shift) {
-                this.panning = true;
-                this.panStart = { x: e.offsetX, y: e.offsetY };
-                this.camStart = { x: this.r.camera.x, y: this.r.camera.y };
-                return;
-            }
-
-            if (e.button === 0) {
-                this.dragging = true;
-                this.simPaused = true;
-
-                this.dragStart = w;
-                this.dragNow = w;
-            }
-        });
-
-        c.addEventListener("mousemove", e => {
-
-            const w = this.r.camera.CSSToWorld(e.offsetX, e.offsetY, this.canvas);
-
-            if (this.panning) {
-
-                const dx = (e.offsetX - this.panStart.x) / this.r.camera.zoom;
-                const dy = (e.offsetY - this.panStart.y) / this.r.camera.zoom;
-
-                this.r.camera.x = this.camStart.x - dx;
-                this.r.camera.y = this.camStart.y + dy;
-
-                return;
-            }
-
-            if (!this.dragging) return;
-
-            this.dragNow = w;
-
-            const now = performance.now();
-            if (now - this.lastPreviewTime > this.previewInterval) {
-                this.computePreview();
-                this.lastPreviewTime = now;
-            }
-        });
-
-        c.addEventListener("mouseup", e => {
-
-            if (this.dragging) {
-
-                this.dragging = false;
-                this.simPaused = false;
-
-                const dx = this.dragNow.x - this.dragStart.x;
-                const dy = this.dragNow.y - this.dragStart.y;
-
-                const b = new Body(
-                    this.nextMass,
-                    this.dragStart.x,
-                    this.dragStart.y,
-                    -dx * 2,
-                    -dy * 2
-                );
-
-                b.color = `hsl(${Math.random() * 360},70%,60%)`;
-
-                this.sim.addBody(b);
-
-                this.preview = [];
-            }
-
-            this.panning = false;
-        });
-
-        canvas.addEventListener("contextmenu", e => {
-
             e.preventDefault();
+            const p = this.pointerPos(e);
+            const factor = e.deltaY > 0 ? 0.9 : 1.1;
+            this.r.camera.zoomAt(p.x, p.y, this.r.camera.zoom * factor, c);
+        }, { passive: false });
 
-            const p = this.r.camera.CSSToWorld(
-                e.offsetX,
-                e.offsetY,
-                this.canvas
-            );
+        c.addEventListener("pointerdown", e => this.pointerDown(e));
+        c.addEventListener("pointermove", e => this.pointerMove(e));
+        c.addEventListener("pointerup", e => this.pointerEnd(e, true));
+        c.addEventListener("pointercancel", e => this.pointerEnd(e, false));
 
-            let bestIndex = -1;
-            let bestDist = Infinity;
+        c.addEventListener("contextmenu", e => {
+            e.preventDefault();
+            // Touch screens may fire this on long press, which has its own timer
+            if (this.isTouch) return;
+            this.deleteBodyAt(this.pointerPos(e));
+        });
+    }
 
-            for (let i = 0; i < this.sim.bodies.length; i++) {
+    // Event position in CSS pixels, relative to the canvas content box
+    pointerPos(e) {
+        const rect = this.canvas.getBoundingClientRect();
+        return {
+            x: e.clientX - rect.left - this.canvas.clientLeft,
+            y: e.clientY - rect.top - this.canvas.clientTop
+        };
+    }
 
-                const b = this.sim.bodies[i];
+    pointerDown(e) {
 
-                const dx = b.position[0] - p.x;
-                const dy = b.position[1] - p.y;
+        this.isTouch = e.pointerType !== "mouse";
+        if (!this.isTouch && e.button !== 0) return;
 
-                const dist = Math.sqrt(dx * dx + dy * dy);
+        const p = this.pointerPos(e);
+        this.pointers.set(e.pointerId, p);
+        this.canvas.setPointerCapture(e.pointerId);
 
-                const radius = (3 + 2 * Math.sqrt(b.mass)) / this.r.camera.zoom;
+        // A second finger turns the gesture into pinch / pan
+        if (this.pointers.size > 1) {
+            this.cancelLaunch();
+            this.pinch = this.pointers.size === 2 ? this.pinchState() : null;
+            return;
+        }
 
-                if (dist < radius && dist < bestDist) {
-                    bestDist = dist;
-                    bestIndex = i;
-                }
-            }
+        if (e.shiftKey) {
+            this.panning = true;
+            return;
+        }
 
-            if (bestIndex >= 0) {
-                this.sim.removeBody(bestIndex);
+        this.dragging = true;
+        this.pressPos = p;
+        this.dragStart = this.dragNow = this.r.camera.screenToWorld(p.x, p.y, this.canvas);
+
+        if (this.isTouch) {
+            this.longPressTimer = setTimeout(() => {
+                if (this.deleteBodyAt(p, 14)) this.cancelLaunch();
+            }, 500);
+        }
+    }
+
+    pointerMove(e) {
+
+        const last = this.pointers.get(e.pointerId);
+        if (!last) return;
+
+        const p = this.pointerPos(e);
+        this.pointers.set(e.pointerId, p);
+
+        const cam = this.r.camera;
+
+        if (this.pinch) {
+            const now = this.pinchState();
+            cam.x -= (now.x - this.pinch.x) / cam.zoom;
+            cam.y += (now.y - this.pinch.y) / cam.zoom;
+            cam.zoomAt(now.x, now.y, cam.zoom * now.dist / this.pinch.dist, this.canvas);
+            this.pinch = now;
+            return;
+        }
+
+        if (this.panning) {
+            cam.x -= (p.x - last.x) / cam.zoom;
+            cam.y += (p.y - last.y) / cam.zoom;
+            return;
+        }
+
+        if (!this.dragging) return;
+
+        // Fingers jitter: only real movement counts as aiming
+        if (Math.hypot(p.x - this.pressPos.x, p.y - this.pressPos.y) > 8) {
+            clearTimeout(this.longPressTimer);
+        }
+
+        this.dragNow = cam.screenToWorld(p.x, p.y, this.canvas);
+
+        const now = performance.now();
+        if (now - this.lastPreviewTime > this.previewInterval) {
+            this.computePreview();
+            this.lastPreviewTime = now;
+        }
+    }
+
+    pointerEnd(e, launch) {
+
+        if (!this.pointers.delete(e.pointerId)) return;
+
+        if (this.dragging && launch) this.launchBody();
+
+        // A finger left over from a pinch does nothing until it is lifted
+        this.cancelLaunch();
+        this.pinch = this.pointers.size === 2 ? this.pinchState() : null;
+        this.panning = false;
+    }
+
+    pinchState() {
+        const [a, b] = [...this.pointers.values()];
+        return {
+            x: (a.x + b.x) / 2,
+            y: (a.y + b.y) / 2,
+            dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y))
+        };
+    }
+
+    launchBody() {
+
+        const b = new Body(
+            this.nextMass,
+            this.dragStart.x,
+            this.dragStart.y,
+            -2 * (this.dragNow.x - this.dragStart.x),
+            -2 * (this.dragNow.y - this.dragStart.y)
+        );
+
+        b.color = `hsl(${Math.random() * 360},70%,60%)`;
+
+        this.sim.addBody(b);
+    }
+
+    cancelLaunch() {
+        clearTimeout(this.longPressTimer);
+        this.dragging = false;
+        this.preview = [];
+    }
+
+    // Remove the body closest to p, if any is within its radius + margin (px)
+    deleteBodyAt(p, margin = 1) {
+
+        let bestIndex = -1;
+        let bestDist = Infinity;
+
+        this.sim.bodies.forEach((b, i) => {
+            const q = this.r.camera.worldToScreen(b.position[0], b.position[1], this.canvas);
+            const dist = Math.hypot(q.x - p.x, q.y - p.y);
+
+            if (dist < this.r.camera.bodyRadius(b.mass) + margin && dist < bestDist) {
+                bestDist = dist;
+                bestIndex = i;
             }
         });
+
+        if (bestIndex < 0) return false;
+
+        this.sim.removeBody(bestIndex);
+        return true;
     }
 
     computePreview() {
@@ -442,9 +487,23 @@ const sim = new GravitySystem();
 const renderer = new Renderer(canvas, sim);
 const interaction = new Interaction(canvas, sim, renderer);
 
+/* Intro message: disappears on first use. It covers the canvas, so on touch
+   screens the page still scrolls normally until the visitor taps to start. */
+const intro = document.getElementById("gravityIntro");
+const hideIntro = () => intro.classList.add("is-hidden");
+
+intro.addEventListener("click", hideIntro);
+intro.addEventListener("pointerdown", e => {
+    // With a mouse, the first drag already launches a body
+    if (e.pointerType === "mouse" && e.button === 0) {
+        hideIntro();
+        interaction.pointerDown(e);
+    }
+});
+
 function loop(t) {
 
-    if (!interaction.simPaused) {
+    if (!interaction.simPaused && !interaction.dragging) {
         sim.step(1 / 120);
     }
 

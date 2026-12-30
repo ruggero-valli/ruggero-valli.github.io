@@ -1211,15 +1211,81 @@ p { max-width: 72ch; }
   white-space: nowrap;
 }
 
+/* Mouse or touch wording, depending on the device */
+.gravity__hints--touch,
+.gravity__intro-cta--touch { display: none; }
+
 /* ── Canvas ── */
+.gravity__stage {
+  position: relative;
+  flex: 1;            /* fill remaining height in .gravity__wrap */
+  min-height: 0;      /* required for flex children to shrink correctly */
+}
+
 .gravity__canvas {
   display: block;
-  flex: 1;            /* fill remaining height in .gravity__wrap */
   width: 100%;
-  min-height: 0;      /* required for flex children to shrink correctly */
+  height: 100%;
   border: 1px solid var(--border);
   border-top: none;   /* toolbar handles the top edge */
   border-radius: 0 0 var(--r-lg) var(--r-lg);
+  touch-action: none; /* gestures drive the simulation, not the page */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* ── Starting message ── */
+.gravity__intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: var(--sp-sm);
+  border: none;
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
+  background: rgba(6,15,29,.6);
+  font-family: var(--font);
+  font-size: var(--sz-md);
+  line-height: 1.5;
+  text-align: center;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity 0.4s ease, visibility 0.4s;
+}
+.gravity__intro > span { max-width: 26rem; }
+.gravity__intro-title {
+  font-size: var(--sz-xl);
+  font-weight: 600;
+  color: var(--text);
+}
+.gravity__intro-cta {
+  margin-top: 0.5rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.gravity__intro.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ── Touch devices: matching hints, larger targets ── */
+@media (hover: none) and (pointer: coarse) {
+  .gravity__hints--mouse,
+  .gravity__intro-cta--mouse { display: none; }
+  .gravity__hints--touch      { display: flex; }
+  .gravity__intro-cta--touch  { display: inline; }
+
+  .gravity__btn { padding: 0.6rem 0.9rem; }
+  .gravity__slider::-webkit-slider-thumb { width: 24px; height: 24px; }
+  .gravity__slider::-moz-range-thumb     { width: 24px; height: 24px; }
 }
 
 /* ── 20. Footer ───────────────────────────────────────────── */
@@ -1307,8 +1373,20 @@ p { max-width: 72ch; }
   .gallery-item--tall,
   .gallery-item--big  { grid-column: span 1; grid-row: span 1; }
 
-  /* Gravity simulator — hide entirely on small screens */
-  .section--gravity { display: none; }
+  /* Gravity simulator — controls wrap onto several rows; the height leaves
+     some page visible around the canvas, so it can still be scrolled past */
+  .gravity__wrap       { height: 560px; height: clamp(380px, 80svh, 620px); }
+  .gravity__toolbar    { flex-wrap: wrap; }
+  .gravity__mass-label { flex: 1 1 200px; padding-left: 0; border-left: none; }
+  .gravity__slider     { flex: 1; min-width: 0; }
+  .gravity__hints {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    gap: 0.1rem 1rem;
+    margin-left: 0;
+    padding-left: 0;
+    border-left: none;
+  }
 }
 
 @media (max-width: 760px) {

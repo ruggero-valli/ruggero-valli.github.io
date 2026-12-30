@@ -310,16 +310,33 @@
               <span id="massValue" class="gravity__mass-value">10</span>
             </label>
 
-            <div class="gravity__hints" aria-label="Controls guide">
+            <div class="gravity__hints gravity__hints--mouse" aria-label="Controls guide">
               <span>L🖱️ drag — launch</span>
               <span>R🖱️ click — delete</span>
               <span>⇧+L🖱️ drag — pan</span>
               <span>Scroll — zoom</span>
             </div>
 
+            <div class="gravity__hints gravity__hints--touch" aria-label="Controls guide">
+              <span>Drag — launch</span>
+              <span>Hold on a body — delete</span>
+              <span>Two fingers — pan &amp; zoom</span>
+            </div>
+
           </div><!-- /.gravity__toolbar -->
 
-          <canvas id="canvas" class="gravity__canvas"></canvas>
+          <div class="gravity__stage">
+            <canvas id="canvas" class="gravity__canvas"></canvas>
+
+            <!-- Starting message: hidden by app.js on first use -->
+            <button id="gravityIntro" class="gravity__intro" type="button">
+              <span class="gravity__intro-title">Launch your own stars</span>
+              <span>Drag and release, like a slingshot: the star flies the opposite way.
+                Add a few and watch gravity do the rest.</span>
+              <span class="gravity__intro-cta gravity__intro-cta--mouse">Drag anywhere to start</span>
+              <span class="gravity__intro-cta gravity__intro-cta--touch">Tap to start</span>
+            </button>
+          </div>
 
         </div><!-- /.gravity__wrap -->
 
