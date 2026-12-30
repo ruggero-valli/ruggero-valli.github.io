@@ -52,8 +52,10 @@
   <main id="main">
 
     <!-- ── Section 1: Overview ──────────────────────────────── -->
-    <section class="section section--bkg-image" aria-labelledby="research-heading"
-        style="background-image: url('images/research/banner.jpg');">
+    <section class="section section--bkg-image research-banner" aria-labelledby="research-heading"
+        style="background-image: url('images/research/banner-roche.jpg');">
+      <!-- Animated banner, drawn by js/roche-banner.js -->
+      <canvas class="research-banner__canvas" id="roche-banner" aria-hidden="true"></canvas>
       <div class="container">
         <div class="research-intro reveal">
           <div>
@@ -248,6 +250,7 @@
   </footer>
 
   <script src="js/nav.js"></script>
+  <script src="js/roche-banner.js"></script>
 
 </body>
 </html>
